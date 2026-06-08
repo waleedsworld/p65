@@ -1773,4 +1773,204 @@
     })();
     </script>
 
+    <!-- ============================================================= -->
+    <!-- Comfort & Accessibility toolbar (feature-b)                    -->
+    <!-- Self-contained: bigger text, high contrast, clearer links,     -->
+    <!-- calmer motion. Remembers your choices on this device.          -->
+    <!-- ============================================================= -->
+    <style>
+        /* Text-size steps applied to <html>; rem-based Tailwind utilities scale with it.
+           Absolute px so the boost clearly exceeds the responsive 17-19px base. */
+        html.as-text-1 { font-size: 21px !important; }
+        html.as-text-2 { font-size: 24px !important; }
+        html.as-text-3 { font-size: 28px !important; }
+
+        /* Clearer links: underline every in-content anchor for legibility. */
+        html.as-links a:not([data-comfort-ui]) { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* High contrast: darken body copy, thicken outlines, brighten focus. */
+        html.as-contrast body { background: #ffffff; }
+        html.as-contrast .text-slate-500,
+        html.as-contrast .text-slate-600 { color: #1e293b !important; }
+        html.as-contrast a:not([data-comfort-ui]) { text-decoration: underline; }
+        html.as-contrast *:focus-visible { outline: 3px solid #0F4C5C !important; outline-offset: 2px; }
+
+        /* Calm motion: switch off transitions/animations for anyone who prefers less movement. */
+        html.as-calm *, html.as-calm *::before, html.as-calm *::after {
+            animation-duration: 0.001ms !important;
+            transition-duration: 0.001ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        /* The widget itself. Kept in vanilla CSS so it never depends on the CDN JS load order. */
+        #comfort-fab {
+            position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 60;
+            width: 3.5rem; height: 3.5rem; border-radius: 9999px;
+            background: #0F4C5C; color: #fff; border: none; cursor: pointer;
+            box-shadow: 0 12px 30px -8px rgba(15,76,92,0.55);
+            display: flex; align-items: center; justify-content: center;
+            transition: background .2s, transform .2s;
+        }
+        #comfort-fab:hover { background: #0a3844; transform: translateY(-2px); }
+        #comfort-fab:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+        #comfort-fab svg { width: 1.7rem; height: 1.7rem; }
+
+        #comfort-panel {
+            position: fixed; bottom: 6rem; left: 1.5rem; z-index: 60;
+            width: min(20rem, calc(100vw - 3rem));
+            background: #fff; color: #0f172a; border: 1px solid #e2e8f0;
+            border-radius: 1.25rem; padding: 1.25rem;
+            box-shadow: 0 24px 60px -18px rgba(15,23,42,0.4);
+            font-family: inherit;
+        }
+        #comfort-panel[hidden] { display: none; }
+        .comfort-title { font-size: 1.15rem; font-weight: 700; color: #0F4C5C; margin: 0 0 .25rem; }
+        .comfort-sub { font-size: .95rem; color: #475569; margin: 0 0 1rem; }
+        .comfort-label { font-size: 1rem; font-weight: 600; color: #0f172a; margin: 0 0 .5rem; }
+        .comfort-row { display: flex; gap: .5rem; margin-bottom: 1.1rem; }
+        .comfort-step {
+            flex: 1; min-height: 3.25rem; border: 2px solid #cbd5e1; background: #fff;
+            border-radius: .75rem; font-size: 1.05rem; font-weight: 600; color: #0F4C5C;
+            cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+        }
+        .comfort-step:hover { border-color: #0F4C5C; }
+        .comfort-step[aria-pressed="true"] { background: #0F4C5C; border-color: #0F4C5C; color: #fff; }
+        .comfort-step:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+        .comfort-toggle {
+            display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+            width: 100%; min-height: 3.25rem; padding: 0 1rem; margin-bottom: .6rem;
+            border: 2px solid #cbd5e1; background: #fff; border-radius: .75rem;
+            font-size: 1.02rem; font-weight: 600; color: #0f172a; cursor: pointer; text-align: left;
+            transition: border-color .15s;
+        }
+        .comfort-toggle:hover { border-color: #0F4C5C; }
+        .comfort-toggle:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+        .comfort-pip {
+            flex: 0 0 auto; width: 3.1rem; height: 1.7rem; border-radius: 9999px;
+            background: #cbd5e1; position: relative; transition: background .2s;
+        }
+        .comfort-pip::after {
+            content: ""; position: absolute; top: 3px; left: 3px; width: 1.3rem; height: 1.3rem;
+            border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+            transition: transform .2s;
+        }
+        .comfort-toggle[aria-pressed="true"] .comfort-pip { background: #0F4C5C; }
+        .comfort-toggle[aria-pressed="true"] .comfort-pip::after { transform: translateX(1.4rem); }
+        #comfort-reset {
+            width: 100%; min-height: 2.75rem; margin-top: .5rem; background: none; border: none;
+            color: #64748b; font-size: .95rem; font-weight: 600; cursor: pointer; text-decoration: underline;
+        }
+        #comfort-reset:hover { color: #0F4C5C; }
+    </style>
+
+    <button id="comfort-fab" type="button" data-comfort-ui
+            aria-label="Open comfort and accessibility settings" aria-expanded="false" aria-controls="comfort-panel">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="1"></circle>
+            <path d="M9 20l3-6 3 6"></path>
+            <path d="M6 8h12"></path>
+            <path d="M12 8v6"></path>
+        </svg>
+    </button>
+
+    <div id="comfort-panel" data-comfort-ui role="dialog" aria-label="Comfort and accessibility settings" hidden>
+        <p class="comfort-title">Comfort &amp; Accessibility</p>
+        <p class="comfort-sub">Make the page easier on your eyes. We&rsquo;ll remember your choices.</p>
+
+        <p class="comfort-label">Text size</p>
+        <div class="comfort-row" role="group" aria-label="Text size">
+            <button class="comfort-step" type="button" data-comfort-ui data-text-size="0" aria-pressed="true">A</button>
+            <button class="comfort-step" type="button" data-comfort-ui data-text-size="1" aria-pressed="false" style="font-size:1.2rem">A</button>
+            <button class="comfort-step" type="button" data-comfort-ui data-text-size="2" aria-pressed="false" style="font-size:1.45rem">A</button>
+            <button class="comfort-step" type="button" data-comfort-ui data-text-size="3" aria-pressed="false" style="font-size:1.7rem">A</button>
+        </div>
+
+        <button class="comfort-toggle" type="button" data-comfort-ui data-comfort-flag="as-contrast" aria-pressed="false">
+            <span>Higher contrast</span><span class="comfort-pip" aria-hidden="true"></span>
+        </button>
+        <button class="comfort-toggle" type="button" data-comfort-ui data-comfort-flag="as-links" aria-pressed="false">
+            <span>Underline links</span><span class="comfort-pip" aria-hidden="true"></span>
+        </button>
+        <button class="comfort-toggle" type="button" data-comfort-ui data-comfort-flag="as-calm" aria-pressed="false">
+            <span>Calmer motion</span><span class="comfort-pip" aria-hidden="true"></span>
+        </button>
+
+        <button id="comfort-reset" type="button" data-comfort-ui>Reset to defaults</button>
+    </div>
+
+    <script>
+        (function () {
+            var STORAGE_KEY = 'as-comfort-v1';
+            var root = document.documentElement;
+            var fab = document.getElementById('comfort-fab');
+            var panel = document.getElementById('comfort-panel');
+            var sizeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-text-size]'));
+            var flagButtons = Array.prototype.slice.call(document.querySelectorAll('[data-comfort-flag]'));
+            var resetBtn = document.getElementById('comfort-reset');
+            var SIZE_CLASSES = ['', 'as-text-1', 'as-text-2', 'as-text-3'];
+
+            var state = { size: 0, flags: {} };
+            try {
+                var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                if (saved && typeof saved === 'object') {
+                    if (typeof saved.size === 'number') state.size = Math.max(0, Math.min(3, saved.size));
+                    if (saved.flags && typeof saved.flags === 'object') state.flags = saved.flags;
+                }
+            } catch (e) { /* first visit or storage blocked — defaults are fine */ }
+
+            function persist() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+
+            function apply() {
+                SIZE_CLASSES.forEach(function (c) { if (c) root.classList.remove(c); });
+                if (SIZE_CLASSES[state.size]) root.classList.add(SIZE_CLASSES[state.size]);
+                sizeButtons.forEach(function (b) {
+                    b.setAttribute('aria-pressed', String(Number(b.dataset.textSize) === state.size));
+                });
+                flagButtons.forEach(function (b) {
+                    var flag = b.dataset.comfortFlag;
+                    var on = !!state.flags[flag];
+                    root.classList.toggle(flag, on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            }
+
+            function openPanel() { panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); }
+            function closePanel() { panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); }
+
+            fab.addEventListener('click', function () {
+                if (panel.hidden) openPanel(); else closePanel();
+            });
+            sizeButtons.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    state.size = Number(b.dataset.textSize);
+                    apply(); persist();
+                });
+            });
+            flagButtons.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var flag = b.dataset.comfortFlag;
+                    state.flags[flag] = !state.flags[flag];
+                    apply(); persist();
+                });
+            });
+            resetBtn.addEventListener('click', function () {
+                state = { size: 0, flags: {} };
+                apply(); persist();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !panel.hidden) { closePanel(); fab.focus(); }
+            });
+            document.addEventListener('click', function (e) {
+                if (panel.hidden) return;
+                if (!panel.contains(e.target) && !fab.contains(e.target)) closePanel();
+            });
+
+            apply();
+        })();
+    </script>
+
 </body></html>
