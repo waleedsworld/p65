@@ -214,6 +214,26 @@
             img.as-fade { opacity: 1; transition: none; }
             #as-progress { transition: none; }
         }
+        /* Robustness: prevent any horizontal scroll from oversized/decorative
+           elements without breaking the sticky nav (clip creates no scroll box). */
+        body {
+            overflow-x: clip;
+        }
+
+        /* Robustness: honor reduced-motion preferences (vestibular safety). */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto !important;
+            }
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#FDFBF7] text-slate-800 text-lg antialiased selection:bg-[#0F4C5C] selection:text-white">
@@ -242,8 +262,8 @@
                 <a href="#" class="hidden sm:flex bg-[#0F4C5C] text-white px-6 py-3 rounded-full font-medium hover:bg-[#0a3844] transition-colors text-lg items-center gap-2">
                     Join Free
                 </a>
-                <button id="mobile-menu-toggle" class="lg:hidden w-12 h-12 rounded-full border-2 border-slate-200 flex items-center justify-center text-[#0F4C5C] hover:border-[#0F4C5C] transition-colors" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-                    <i data-lucide="menu" class="w-7 h-7" stroke-width="1.5"></i>
+                <button id="mobile-menu-toggle" class="lg:hidden w-12 h-12 rounded-full border-2 border-slate-200 flex items-center justify-center text-[#0F4C5C] text-2xl hover:border-[#0F4C5C] transition-colors" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <i data-lucide="menu" class="w-7 h-7" stroke-width="1.5">&#9776;</i>
                 </button>
             </div>
         </div>
@@ -596,18 +616,18 @@
                     <i data-lucide="arrow-down-right" class="w-12 h-12 text-amber-300 mt-12" stroke-width="2.5"></i>
                 </div>
                 <!-- Mac-style top bar -->
-                <div class="bg-slate-100 px-6 py-4 border-b border-slate-200 flex items-center gap-3 rounded-t-3xl">
-                    <div class="w-4 h-4 rounded-full bg-red-400"></div>
-                    <div class="w-4 h-4 rounded-full bg-amber-400"></div>
-                    <div class="w-4 h-4 rounded-full bg-green-400"></div>
-                    <div class="ml-4 text-base font-medium text-slate-500">Aging Successfully Community Room</div>
-                    <button id="open-help-popup" class="ml-auto bg-white border-2 border-slate-300 text-slate-700 px-5 py-2 rounded-xl font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2">
+                <div class="bg-slate-100 px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-t-3xl">
+                    <div class="w-4 h-4 rounded-full bg-red-400 shrink-0"></div>
+                    <div class="w-4 h-4 rounded-full bg-amber-400 shrink-0"></div>
+                    <div class="w-4 h-4 rounded-full bg-green-400 shrink-0"></div>
+                    <div class="ml-1 sm:ml-4 text-base font-medium text-slate-500 min-w-0 truncate">Aging Successfully Community Room</div>
+                    <button id="open-help-popup" class="ml-auto bg-white border-2 border-slate-300 text-slate-700 px-4 sm:px-5 py-2 rounded-xl font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2">
                         <i data-lucide="circle-help" class="w-5 h-5" stroke-width="1.5"></i> Help
                     </button>
-                    <button id="open-safety-popup" class="bg-amber-100 border-2 border-amber-300 text-amber-950 px-5 py-2 rounded-xl font-semibold hover:bg-amber-200 transition-colors flex items-center gap-2">
+                    <button id="open-safety-popup" class="bg-amber-100 border-2 border-amber-300 text-amber-950 px-4 sm:px-5 py-2 rounded-xl font-semibold hover:bg-amber-200 transition-colors flex items-center gap-2">
                         <i data-lucide="shield-alert" class="w-5 h-5" stroke-width="1.5"></i> Safety
                     </button>
-                    <button id="close-sandbox" class="ml-auto bg-white border-2 border-slate-300 text-slate-700 px-5 py-2 rounded-xl font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2">
+                    <button id="close-sandbox" class="ml-auto sm:ml-0 bg-white border-2 border-slate-300 text-slate-700 px-4 sm:px-5 py-2 rounded-xl font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2">
                         <i data-lucide="x" class="w-5 h-5" stroke-width="1.5"></i> Close
                     </button>
                 </div>
@@ -784,8 +804,8 @@
                     </div>
                 </div>
             </div>
-            <div id="prejoin-popup" class="absolute inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-8">
+            <div id="prejoin-popup" class="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto">
                     <div class="flex items-start justify-between gap-4 mb-8">
                         <div>
                             <p class="text-base font-semibold uppercase text-[#0F4C5C] mb-2">Before you enter</p>
@@ -825,8 +845,8 @@
                 </div>
             </div>
 
-            <div id="safety-popup" class="hidden absolute inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full p-8">
+            <div id="safety-popup" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto">
                     <div class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center mb-6">
                         <i data-lucide="shield-alert" class="w-9 h-9 text-amber-700" stroke-width="1.5"></i>
                     </div>
@@ -842,8 +862,8 @@
                 </div>
             </div>
 
-            <div id="help-popup" class="hidden absolute inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full p-8">
+            <div id="help-popup" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto">
                     <div class="flex items-start justify-between gap-4 mb-8">
                         <div>
                             <p class="text-base font-semibold uppercase text-[#0F4C5C] mb-2">Room guide</p>
@@ -1309,7 +1329,19 @@
     </footer>
 
     <script>
-        lucide.createIcons();
+        // Robustness: never let a failed/blocked icon CDN abort the rest of the
+        // script. Without this guard, one missing <script> takes down the mobile
+        // menu, live sandbox, chat, and back-to-top with a ReferenceError.
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                /* icons are decorative — degrade silently */
+            }
+        }
+        safeCreateIcons();
 
         const demoChatFeed = document.getElementById('demo-chat-feed');
         const demoChatInput = document.getElementById('demo-chat-input');
@@ -1495,10 +1527,11 @@
             mobileMenu.classList.toggle('hidden', !open);
             mobileToggle.setAttribute('aria-expanded', String(open));
             mobileToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            // Text glyph acts as a visible fallback if the icon CDN never loads.
             mobileToggle.innerHTML = open
-                ? '<i data-lucide="x" class="w-7 h-7" stroke-width="1.5"></i>'
-                : '<i data-lucide="menu" class="w-7 h-7" stroke-width="1.5"></i>';
-            lucide.createIcons();
+                ? '<i data-lucide="x" class="w-7 h-7" stroke-width="1.5">&#10005;</i>'
+                : '<i data-lucide="menu" class="w-7 h-7" stroke-width="1.5">&#9776;</i>';
+            safeCreateIcons();
         }
 
         mobileToggle.addEventListener('click', () => {
@@ -1507,6 +1540,20 @@
         document.querySelectorAll('[data-mobile-link]').forEach((link) => {
             link.addEventListener('click', () => setMobileMenu(false));
         });
+
+        // Robustness: when the viewport crosses into desktop, Tailwind's
+        // lg:hidden hides the panel via CSS but leaves aria-expanded/icon stale.
+        // Reset the toggle state so it is consistent after a rotate/resize.
+        let resizeRaf;
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(resizeRaf);
+            resizeRaf = requestAnimationFrame(() => {
+                if (window.matchMedia('(min-width: 1024px)').matches &&
+                    mobileToggle.getAttribute('aria-expanded') === 'true') {
+                    setMobileMenu(false);
+                }
+            });
+        }, { passive: true });
 
         // Back-to-top button
         const backToTop = document.getElementById('back-to-top');
@@ -1521,7 +1568,16 @@
         toggleBackToTop();
 
         document.addEventListener('keydown', (event) => {
-            if (event.key !== 'Escape' || liveSandbox.classList.contains('hidden')) return;
+            if (event.key !== 'Escape') return;
+
+            // Close an open mobile menu first (keyboard/AT users need an exit).
+            if (!mobileMenu.classList.contains('hidden')) {
+                setMobileMenu(false);
+                mobileToggle.focus();
+                return;
+            }
+
+            if (liveSandbox.classList.contains('hidden')) return;
 
             if (!helpPopup.classList.contains('hidden')) {
                 helpPopup.classList.add('hidden');
