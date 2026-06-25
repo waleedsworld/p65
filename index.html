@@ -20,8 +20,17 @@
     <!-- Inline SVG favicon (no external request) -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F4C5C'/%3E%3Ctext x='50' y='71' font-size='62' text-anchor='middle' fill='%23FDFBF7' font-family='Georgia,serif' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
 
+    <!-- Perf: warm up connections to third-party origins before they're needed -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <!-- Perf: prioritise the LCP hero image so it starts downloading immediately -->
+    <link rel="preload" as="image" href="assets/hero-seniors.jpg" fetchpriority="high">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Perf/security: pin lucide to an immutable version for long-term caching (was @latest = uncacheable) -->
+    <script src="https://unpkg.com/lucide@1.25.0/dist/umd/lucide.min.js"></script>
     <style>
         :root {
             font-size: 18px;
@@ -57,6 +66,62 @@
             outline: 4px solid #F59E0B;
             outline-offset: 4px;
             border-radius: 12px;
+        }
+
+        /* Accessibility: skip-to-content link, visible only on keyboard focus */
+        .skip-link {
+            position: fixed;
+            top: 0.75rem;
+            left: 0.75rem;
+            z-index: 200;
+            transform: translateY(-150%);
+            transition: transform 0.15s ease;
+            background: #0F4C5C;
+            color: #fff;
+            padding: 0.85rem 1.4rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
+        /* Accessibility: visually-hidden text for screen readers */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Accessibility: respect the user's reduced-motion preference.
+           Kills smooth scroll, transitions, animations and hover zoom for
+           people who get motion sickness / vestibular issues. */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto !important;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .group:hover img,
+            img.group-hover\:scale-105 {
+                transform: none !important;
+            }
         }
 
         @media (min-width: 1024px) {
@@ -238,11 +303,14 @@
 </head>
 <body class="bg-[#FDFBF7] text-slate-800 text-lg antialiased selection:bg-[#0F4C5C] selection:text-white">
 
+    <!-- Accessibility: skip straight to main content, bypassing the nav -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <!-- Navigation -->
-    <nav class="sticky top-0 z-50 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-slate-200">
+    <nav class="sticky top-0 z-50 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-slate-200" aria-label="Primary">
         <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <img src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-12 h-12 object-contain">
+                <img decoding="async" src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-12 h-12 object-contain">
                 <span class="text-2xl font-semibold tracking-tight text-[#0F4C5C]">Aging Successfully</span>
             </div>
             
@@ -284,13 +352,16 @@
         </div>
     </nav>
 
+    <!-- Accessibility: single main landmark wrapping the page's primary content -->
+    <main id="main-content" tabindex="-1">
+
     <!-- Hero Section -->
     <section id="home" class="relative pt-20 pb-24 md:pt-32 md:pb-40 overflow-hidden">
         <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             
             <div class="max-w-2xl relative z-10">
                 <div class="flex items-center gap-4 mb-8">
-                    <img src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-24 h-24 md:w-28 md:h-28 object-contain shrink-0">
+                    <img decoding="async" src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-24 h-24 md:w-28 md:h-28 object-contain shrink-0">
                     <div>
                         <p class="text-base font-semibold uppercase text-[#0F4C5C] mb-1">Welcome to</p>
                         <p class="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">Aging Successfully</p>
@@ -317,7 +388,7 @@
 
             <!-- Hero Visual: Photo + UI Overlay -->
             <div class="relative w-full h-[500px] lg:h-[650px] rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50">
-                <img src="assets/hero-seniors.jpg" alt="Older adults smiling and chatting together" class="absolute inset-0 w-full h-full object-cover object-center">
+                <img src="assets/hero-seniors.jpg" alt="Older adults smiling and chatting together" width="1200" height="900" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover object-center">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0F4C5C]/80 via-transparent to-transparent"></div>
                 
                 <!-- Floating UI Pill to hint at product -->
@@ -332,9 +403,9 @@
                         </div>
                     </div>
                     <div class="hidden sm:flex -space-x-4">
-                        <img class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-sarah.jpg" alt="Sarah M.">
-                        <img class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-robert.jpg" alt="Robert T.">
-                        <img class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-elena.jpg" alt="Elena P.">
+                        <img decoding="async" class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-sarah.jpg" alt="Sarah M.">
+                        <img decoding="async" class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-robert.jpg" alt="Robert T.">
+                        <img decoding="async" class="w-12 h-12 rounded-full border-4 border-white object-cover" src="assets/senior-elena.jpg" alt="Elena P.">
                         <div class="w-12 h-12 rounded-full border-4 border-white bg-slate-100 flex items-center justify-center text-slate-600 font-medium text-base z-10">+8</div>
                     </div>
                 </div>
@@ -606,7 +677,7 @@
             </div>
 
             <!-- The Console Mockup -->
-            <div id="live-sandbox" class="hidden fixed inset-0 z-[100] bg-slate-900 overflow-y-auto p-4 md:p-8">
+            <div id="live-sandbox" role="dialog" aria-modal="true" aria-label="Live community room preview" class="hidden fixed inset-0 z-[100] bg-slate-900 overflow-y-auto p-4 md:p-8">
             <div class="max-w-[1500px] mx-auto bg-white rounded-3xl shadow-2xl shadow-black/50 border border-slate-700 flex flex-col relative">
                 <div class="hidden absolute right-8 top-28 z-30 items-start gap-4">
                     <div class="relative bg-amber-100 text-amber-950 border-2 border-amber-300 shadow-xl rounded-2xl p-5 w-72">
@@ -666,10 +737,10 @@
                             <p class="text-base font-semibold text-slate-900 mb-4 uppercase tracking-wider">Members Here (4)</p>
                             <div class="flex items-center gap-4">
                                 <div class="flex -space-x-3">
-                                    <img class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-sarah.jpg" alt="Sarah M.">
-                                    <img class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-robert.jpg" alt="Robert T.">
-                                    <img class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-elena.jpg" alt="Elena P.">
-                                    <img class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-david.jpg" alt="David L.">
+                                    <img loading="lazy" decoding="async" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-sarah.jpg" alt="Sarah M.">
+                                    <img loading="lazy" decoding="async" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-robert.jpg" alt="Robert T.">
+                                    <img loading="lazy" decoding="async" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-elena.jpg" alt="Elena P.">
+                                    <img loading="lazy" decoding="async" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="assets/senior-david.jpg" alt="David L.">
                                 </div>
                                 <span class="text-lg font-medium text-slate-700 whitespace-nowrap">4 live now</span>
                             </div>
@@ -682,34 +753,34 @@
                         <div class="absolute top-8 left-8 z-20 bg-black/60 backdrop-blur text-white px-4 py-2 rounded-full text-base font-medium flex items-center gap-2 border border-white/20">
                             <div class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></div> Live Session
                         </div>
-                        <div id="room-toast" class="hidden absolute top-8 right-8 z-20 bg-white text-slate-900 px-5 py-3 rounded-2xl shadow-xl border border-white/30 text-lg font-semibold"></div>
+                        <div id="room-toast" role="status" aria-live="polite" class="hidden absolute top-8 right-8 z-20 bg-white text-slate-900 px-5 py-3 rounded-2xl shadow-xl border border-white/30 text-lg font-semibold"></div>
                         
                         <!-- 2x2 Grid for Video -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0">
                             <!-- Video Tile 1 -->
                             <div class="bg-slate-800 rounded-2xl overflow-hidden relative">
-                                <img src="assets/senior-sarah.jpg" class="w-full h-full object-cover" alt="Sarah M. video feed">
+                                <img loading="lazy" decoding="async" src="assets/senior-sarah.jpg" class="w-full h-full object-cover" alt="Sarah M. video feed">
                                 <div class="absolute bottom-4 left-4 bg-black/70 backdrop-blur px-4 py-2 rounded-lg text-white font-medium text-lg border border-white/10">
                                     Sarah M.
                                 </div>
                             </div>
                             <!-- Video Tile 2 -->
                             <div class="bg-slate-800 rounded-2xl overflow-hidden relative">
-                                <img src="assets/senior-robert.jpg" class="w-full h-full object-cover" alt="Robert T. video feed">
+                                <img loading="lazy" decoding="async" src="assets/senior-robert.jpg" class="w-full h-full object-cover" alt="Robert T. video feed">
                                 <div class="absolute bottom-4 left-4 bg-black/70 backdrop-blur px-4 py-2 rounded-lg text-white font-medium text-lg border border-white/10">
                                     Robert T.
                                 </div>
                             </div>
                             <!-- Video Tile 3 -->
                             <div class="bg-slate-800 rounded-2xl overflow-hidden relative">
-                                <img src="assets/senior-elena.jpg" class="w-full h-full object-cover" alt="Elena P. video feed">
+                                <img loading="lazy" decoding="async" src="assets/senior-elena.jpg" class="w-full h-full object-cover" alt="Elena P. video feed">
                                 <div class="absolute bottom-4 left-4 bg-black/70 backdrop-blur px-4 py-2 rounded-lg text-white font-medium text-lg border border-white/10">
                                     Elena P.
                                 </div>
                             </div>
                             <!-- Video Tile 4 -->
                             <div class="bg-slate-800 rounded-2xl overflow-hidden relative">
-                                <img src="assets/senior-david.jpg" class="w-full h-full object-cover" alt="David L. video feed">
+                                <img loading="lazy" decoding="async" src="assets/senior-david.jpg" class="w-full h-full object-cover" alt="David L. video feed">
                                 <div class="absolute bottom-4 left-4 bg-black/70 backdrop-blur px-4 py-2 rounded-lg text-white font-medium text-lg border border-white/10">
                                     David L.
                                 </div>
@@ -1047,7 +1118,7 @@
                     <i data-lucide="quote" class="w-10 h-10 text-amber-300 mb-6" stroke-width="1.5"></i>
                     <p class="text-xl text-slate-700 italic mb-8 flex-grow">"I joined not knowing what to expect. Three months later I have friends I talk to every week and I'm sleeping better than I have in years. It keeps my mind engaged."</p>
                     <div class="flex items-center gap-4">
-                        <img class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="Barbara H.">
+                        <img loading="lazy" decoding="async" class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="Barbara H.">
                         <div>
                             <p class="font-semibold text-slate-900 text-lg">Barbara H.</p>
                             <p class="text-base text-slate-500 font-medium">Joined Gardening Klatch</p>
@@ -1059,7 +1130,7 @@
                     <i data-lucide="quote" class="w-10 h-10 text-amber-300 mb-6" stroke-width="1.5"></i>
                     <p class="text-xl text-slate-700 italic mb-8 flex-grow">"My kids are busy and I don't want to bother them. Finding this community gave me a place to share stories and get help with small tech issues without feeling silly."</p>
                     <div class="flex items-center gap-4">
-                        <img class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="David L.">
+                        <img loading="lazy" decoding="async" class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="David L.">
                         <div>
                             <p class="font-semibold text-slate-900 text-lg">David L.</p>
                             <p class="text-base text-slate-500 font-medium">Joined Tech Help Group</p>
@@ -1071,7 +1142,7 @@
                     <i data-lucide="quote" class="w-10 h-10 text-amber-300 mb-6" stroke-width="1.5"></i>
                     <p class="text-xl text-slate-700 italic mb-8 flex-grow">"The layout is so easy to read. I don't have to squint or search for buttons. The live sessions are the highlight of my Tuesday mornings."</p>
                     <div class="flex items-center gap-4">
-                        <img class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1598550880863-4e8aa3d0edb4?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="Margaret S.">
+                        <img loading="lazy" decoding="async" class="w-16 h-16 rounded-full object-cover" src="https://images.unsplash.com/photo-1598550880863-4e8aa3d0edb4?auto=format&amp;fit=crop&amp;q=80&amp;w=150" alt="Margaret S.">
                         <div>
                             <p class="font-semibold text-slate-900 text-lg">Margaret S.</p>
                             <p class="text-base text-slate-500 font-medium">Joined Book Club</p>
@@ -1099,7 +1170,7 @@
                 <!-- Article 1 -->
                 <a href="#" class="group block">
                     <div class="rounded-3xl overflow-hidden mb-6 relative">
-                        <img src="https://images.unsplash.com/photo-1604881988758-f76ad2f7aac1?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Reading" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1604881988758-f76ad2f7aac1?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Reading" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-base font-medium text-slate-700">Health &amp; Wellness</div>
                     </div>
                     <h3 class="text-2xl font-semibold tracking-tight text-slate-900 mb-3 group-hover:text-[#0F4C5C] transition-colors">Simple habits that protect your energy and independence</h3>
@@ -1108,7 +1179,7 @@
                 <!-- Article 2 -->
                 <a href="#" class="group block">
                     <div class="rounded-3xl overflow-hidden mb-6 relative">
-                        <img src="https://images.unsplash.com/photo-1516302752625-fcc3c50ae61f?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Technology" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516302752625-fcc3c50ae61f?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Technology" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-base font-medium text-slate-700">Tech Help</div>
                     </div>
                     <h3 class="text-2xl font-semibold tracking-tight text-slate-900 mb-3 group-hover:text-[#0F4C5C] transition-colors">How to spot common online scams before you click</h3>
@@ -1117,7 +1188,7 @@
                 <!-- Article 3 -->
                 <a href="#" class="group block">
                     <div class="rounded-3xl overflow-hidden mb-6 relative">
-                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Outdoors" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;q=80&amp;w=600" alt="Outdoors" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-base font-medium text-slate-700">Grief &amp; Resilience</div>
                     </div>
                     <h3 class="text-2xl font-semibold tracking-tight text-slate-900 mb-3 group-hover:text-[#0F4C5C] transition-colors">Navigating transitions: Finding your footing again</h3>
@@ -1151,6 +1222,9 @@
             <p class="text-teal-200 text-base font-medium mt-8">No credit card required. No catch.</p>
         </div>
     </section>
+
+    </main>
+    <!-- /main content landmark -->
 
     <!-- ============================================================= -->
     <!-- Klatch Finder — guided matcher + searchable directory         -->
@@ -1285,15 +1359,15 @@
         <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12">
             <div class="col-span-2">
                 <div class="flex items-center gap-2 mb-6">
-                    <img src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-12 h-12 object-contain">
+                    <img loading="lazy" decoding="async" src="assets/aging-logo-transparent.png" alt="Aging Successfully logo" class="w-12 h-12 object-contain">
                     <span class="text-2xl font-semibold tracking-tight text-white">Aging Successfully</span>
                 </div>
                 <p class="text-lg max-w-md mb-8">A free community for adults 60+. Built with heart, designed for simplicity, and moderated for safety.</p>
                 <div class="flex gap-4">
-                    <a href="#" class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors text-white">
+                    <a href="#" aria-label="Aging Successfully on Facebook" class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors text-white">
                         <i data-lucide="facebook" class="w-5 h-5" stroke-width="1.5"></i>
                     </a>
-                    <a href="#" class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors text-white">
+                    <a href="#" aria-label="Email Aging Successfully" class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors text-white">
                         <i data-lucide="mail" class="w-5 h-5" stroke-width="1.5"></i>
                     </a>
                 </div>
@@ -1330,8 +1404,8 @@
 
     <script>
         // Robustness: never let a failed/blocked icon CDN abort the rest of the
-        // script. Without this guard, one missing <script> takes down the mobile
-        // menu, live sandbox, chat, and back-to-top with a ReferenceError.
+        // script. Without this guard, one missing icon library takes down the
+        // mobile menu, live sandbox, chat, and back-to-top with a ReferenceError.
         function safeCreateIcons() {
             try {
                 if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') {
@@ -1341,7 +1415,20 @@
                 /* icons are decorative — degrade silently */
             }
         }
+
+        // Accessibility: lucide renders inline <svg> icons that are purely
+        // decorative here (every icon sits beside visible text or inside a
+        // labelled control). Hide them from assistive tech so screen readers
+        // don't announce meaningless graphic nodes.
+        function markDecorativeIcons() {
+            document.querySelectorAll('svg.lucide').forEach((svg) => {
+                svg.setAttribute('aria-hidden', 'true');
+                svg.setAttribute('focusable', 'false');
+            });
+        }
+
         safeCreateIcons();
+        markDecorativeIcons();
 
         const demoChatFeed = document.getElementById('demo-chat-feed');
         const demoChatInput = document.getElementById('demo-chat-input');
@@ -1447,7 +1534,18 @@
             }
         });
 
+        // Accessibility: remember what opened the dialog so focus can return
+        // there on close (keyboard/screen-reader users must not lose their place).
+        let lastFocusedBeforeSandbox = null;
+
+        function focusableWithin(container) {
+            return Array.from(container.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((el) => el.offsetParent !== null || el === document.activeElement);
+        }
+
         function openLiveSandboxFromTrigger(trigger = {}) {
+            lastFocusedBeforeSandbox = (trigger instanceof HTMLElement) ? trigger : document.activeElement;
             sandboxRoomName.textContent = trigger.dataset?.roomName || defaultRoom.name;
             sandboxRoomTopic.textContent = trigger.dataset?.roomTopic || defaultRoom.topic;
             liveSandbox.classList.remove('hidden');
@@ -1456,6 +1554,11 @@
             helpPopup.classList.add('hidden');
             document.body.classList.add('overflow-hidden');
             liveSandbox.scrollTop = 0;
+            // Accessibility: move focus into the dialog once it's visible.
+            setTimeout(() => {
+                const first = focusableWithin(liveSandbox)[0];
+                (first || liveSandbox).focus();
+            }, 50);
         }
 
         document.addEventListener('click', (event) => {
@@ -1479,6 +1582,11 @@
             safetyPopup.classList.add('hidden');
             helpPopup.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
+            // Accessibility: restore focus to the control that opened the dialog.
+            if (lastFocusedBeforeSandbox && typeof lastFocusedBeforeSandbox.focus === 'function') {
+                lastFocusedBeforeSandbox.focus();
+            }
+            lastFocusedBeforeSandbox = null;
         }
 
         function showPopup(popup) {
@@ -1532,6 +1640,7 @@
                 ? '<i data-lucide="x" class="w-7 h-7" stroke-width="1.5">&#10005;</i>'
                 : '<i data-lucide="menu" class="w-7 h-7" stroke-width="1.5">&#9776;</i>';
             safeCreateIcons();
+            markDecorativeIcons();
         }
 
         mobileToggle.addEventListener('click', () => {
@@ -1566,6 +1675,28 @@
         window.addEventListener('scroll', toggleBackToTop, { passive: true });
         backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         toggleBackToTop();
+
+        // Accessibility: trap Tab focus inside the dialog while it's open so
+        // keyboard users can't tab out to the (inert) page behind it.
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Tab' || liveSandbox.classList.contains('hidden')) return;
+            // Trap within the topmost visible popup if one is open, else the whole dialog.
+            const scope = [helpPopup, safetyPopup, prejoinPopup].find((p) => !p.classList.contains('hidden')) || liveSandbox;
+            const items = focusableWithin(scope);
+            if (items.length === 0) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            } else if (!scope.contains(document.activeElement)) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
 
         document.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape') return;
