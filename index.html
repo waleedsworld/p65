@@ -6,19 +6,88 @@
     <meta name="description" content="Aging Successfully is a safe, friendly online community for adults 60+. Join live Klatches, meet real people, learn practical tips, and stay connected every week — no confusing apps, just one big button.">
     <meta name="theme-color" content="#0F4C5C">
     <meta name="color-scheme" content="light">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="keywords" content="online community for seniors, adults 60+, senior social groups, live video chat for elderly, Klatches, aging successfully, senior safety, accessible community">
+    <meta name="author" content="Waleed Ajmal">
     <link rel="canonical" href="https://aging-successfully.pages.dev/">
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aging Successfully">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://aging-successfully.pages.dev/">
     <meta property="og:title" content="Aging Successfully — A Safe Online Community for Adults 60+">
     <meta property="og:description" content="Meet real people, join live Klatches, learn useful things, and stay connected every week. Built with heart, designed for simplicity, moderated for safety.">
-    <meta property="og:image" content="assets/hero-seniors.jpg">
+    <meta property="og:image" content="https://aging-successfully.pages.dev/assets/hero-seniors.jpg">
+    <meta property="og:image:secure_url" content="https://aging-successfully.pages.dev/assets/hero-seniors.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1400">
+    <meta property="og:image:height" content="933">
+    <meta property="og:image:alt" content="Smiling older adults connecting together online in the Aging Successfully community.">
+
+    <!-- Twitter / X cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Aging Successfully — A Safe Online Community for Adults 60+">
     <meta name="twitter:description" content="A safe, friendly community for adults 60+. Find your first Klatch this week.">
+    <meta name="twitter:image" content="https://aging-successfully.pages.dev/assets/hero-seniors.jpg">
+    <meta name="twitter:image:alt" content="Smiling older adults connecting together online in the Aging Successfully community.">
 
-    <!-- Inline SVG favicon (no external request) -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F4C5C'/%3E%3Ctext x='50' y='71' font-size='62' text-anchor='middle' fill='%23FDFBF7' font-family='Georgia,serif' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
+    <!-- Icons, manifest & PWA -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Aging Well">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Structured data (JSON-LD) for rich search results -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://aging-successfully.pages.dev/#website",
+          "url": "https://aging-successfully.pages.dev/",
+          "name": "Aging Successfully",
+          "description": "A safe, friendly online community for adults 60+ with live video Klatches, plain-language tutorials, and moderated safety.",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://aging-successfully.pages.dev/#org" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://aging-successfully.pages.dev/#org",
+          "name": "Aging Successfully",
+          "url": "https://aging-successfully.pages.dev/",
+          "logo": "https://aging-successfully.pages.dev/assets/icons/icon-512.png",
+          "image": "https://aging-successfully.pages.dev/assets/hero-seniors.jpg",
+          "description": "An online community built for adults 60+ — big buttons, plain language, and friendly faces. Members join live video Klatches, learn practical things, and stay connected every week.",
+          "founder": { "@type": "Person", "name": "Waleed Ajmal" },
+          "knowsAbout": ["senior wellbeing", "digital literacy for older adults", "online safety", "social connection"],
+          "audience": {
+            "@type": "PeopleAudience",
+            "suggestedMinAge": 60,
+            "audienceType": "Adults 60 and older"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://aging-successfully.pages.dev/#app",
+          "name": "Aging Successfully — Live Room",
+          "url": "https://aging-successfully.pages.dev/",
+          "applicationCategory": "SocialNetworkingApplication",
+          "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "publisher": { "@id": "https://aging-successfully.pages.dev/#org" }
+        }
+      ]
+    }
+    </script>
 
     <!-- Perf: warm up connections to third-party origins before they're needed -->
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>

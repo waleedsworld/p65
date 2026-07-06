@@ -1,0 +1,10 @@
+# Aging Successfully — https://aging-successfully.pages.dev/
+# A safe online community for adults 60+.
+
+User-agent: *
+Allow: /
+
+# Keep internal working folders out of the index
+Disallow: /.agent-tmp/
+
+Sitemap: https://aging-successfully.pages.dev/sitemap.xml
